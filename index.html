@@ -158,6 +158,8 @@
 
   <div id="historyDetail" style="margin-top: 20px;"></div>
 
+  <div id="recentHistory" style="margin-top: 20px;"></div>
+
   <div id="weeklySummary" style="margin-top: 20px;"></div>
 </div>
     
@@ -387,6 +389,48 @@ function showDayDetail(dateKey) {
   });
 }
 
+function showRecentHistory() {
+  const area = document.getElementById("recentHistory");
+  area.innerHTML = "<h3>最近1週間のお散歩</h3>";
+
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
+
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+
+  const records = walkHistory.filter(function(record) {
+    const date = new Date(record.date);
+    return !isNaN(date.getTime()) &&
+      date >= sevenDaysAgo &&
+      date <= today;
+  });
+
+  if (records.length === 0) {
+    area.innerHTML += "<p>まだお散歩の記録はありません。</p>";
+    return;
+  }
+
+  records.slice().reverse().forEach(function(record) {
+    const item = document.createElement("div");
+    item.style.padding = "12px 0";
+    item.style.borderBottom = "1px solid #eee";
+
+    const date = new Date(record.date);
+    const dateText =
+      (date.getMonth() + 1) + "月" + date.getDate() + "日";
+
+    item.innerHTML = `
+      <div style="font-size:13px; color:#888;">${dateText}</div>
+      <div>距離：${record.distance}</div>
+      <div>時間：${record.elapsed}</div>
+    `;
+
+    area.appendChild(item);
+  });
+}
+  
 function showWeeklySummary() {
   const summary = document.getElementById("weeklySummary");
   summary.innerHTML = "<h3>最近4週間のお散歩</h3>";
@@ -438,9 +482,10 @@ function showWeeklySummary() {
   `;
 }
 
-showWeeklySummary();  
+showRecentHistory();
+showWeeklySummary();
 showHistory();
-  
+
 function startGpsTracking() {
   watchId = navigator.geolocation.watchPosition(
     function(position) {
