@@ -387,6 +387,58 @@ function showDayDetail(dateKey) {
   });
 }
 
+function showWeeklySummary() {
+  const summary = document.getElementById("weeklySummary");
+  summary.innerHTML = "<h3>最近4週間のお散歩</h3>";
+
+  const today = new Date();
+  const fourWeeksAgo = new Date();
+  fourWeeksAgo.setDate(today.getDate() - 27);
+  fourWeeksAgo.setHours(0, 0, 0, 0);
+
+  const recentRecords = walkHistory.filter(function(record) {
+    const date = new Date(record.date);
+    return !isNaN(date.getTime()) && date >= fourWeeksAgo && date <= today;
+  });
+
+  let totalDistance = 0;
+  let totalMinutes = 0;
+
+  recentRecords.forEach(function(record) {
+    totalDistance += parseFloat(record.distance) || 0;
+
+    const time = record.elapsed.match(/(\d+):(\d+):(\d+)/);
+
+    if (time) {
+      totalMinutes +=
+        Number(time[1]) * 60 +
+        Number(time[2]) +
+        Number(time[3]) / 60;
+    }
+  });
+
+  const days = new Set(
+    recentRecords.map(function(record) {
+      const date = new Date(record.date);
+      return date.getFullYear() + "-" +
+        (date.getMonth() + 1) + "-" +
+        date.getDate();
+    })
+  );
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = Math.floor(totalMinutes % 60);
+
+  summary.innerHTML += `
+    <div style="background:#f1f2eb; padding:15px; border-radius:12px; line-height:2;">
+      お散歩した日：${days.size}日<br>
+      歩いた距離：約${totalDistance.toFixed(2)} km<br>
+      歩いた時間：約${hours}時間${minutes}分
+    </div>
+  `;
+}
+
+showWeeklySummary();  
 showHistory();
   
 function startGpsTracking() {
@@ -459,8 +511,8 @@ timerInterval = null;
 
 document.getElementById("resultElapsed").textContent =
   document.getElementById("elapsed").textContent;
-      const walkRecord = {
-  date: new Date().toLocaleString("ja-JP"),
+const walkRecord = {
+  date: new Date().toISOString(),
   distance: document.getElementById("distance").textContent,
   elapsed: document.getElementById("elapsed").textContent
 };
@@ -468,7 +520,7 @@ document.getElementById("resultElapsed").textContent =
 walkHistory.push(walkRecord);
 
 localStorage.setItem("walkHistory", JSON.stringify(walkHistory));
-      showHistory();
+showHistory();
       
       document.getElementById("walkResult").style.display = "block";
       startButton.textContent = "散歩に出かける";
