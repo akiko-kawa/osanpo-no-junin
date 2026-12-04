@@ -161,6 +161,7 @@
   <div id="recentHistory" style="margin-top: 20px;"></div>
 
   <div id="weeklySummary" style="margin-top: 20px;"></div>
+　<div id="olderWeeklyHistory" style="margin-top: 20px;"></div>
 </div>
     
 <button id="startWalk">散歩に出かける</button>
@@ -229,7 +230,81 @@ function resumeWalkTimer() {
 let startTime = null;
 let timerInterval = null;
   let walkHistory = JSON.parse(localStorage.getItem("walkHistory")) || [];
- 
+  let weeklyHistory = JSON.parse(localStorage.getItem("weeklyHistory")) || [];
+  function getWeekStart(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+
+  const day = d.getDay();
+  const diff = day === 0 ? 6 : day - 1;
+
+  d.setDate(d.getDate() - diff);
+  return d;
+}
+function saveWeeklySummary() {
+  const today = new Date();
+  const cutoff = new Date(today);
+  cutoff.setDate(cutoff.getDate() - 7);
+  cutoff.setHours(0, 0, 0, 0);
+
+  const oldRecords = walkHistory.filter(function(record) {
+    const date = new Date(record.date);
+    return !isNaN(date.getTime()) && date < cutoff;
+  });
+
+  const groups = {};
+
+  oldRecords.forEach(function(record) {
+    const weekStart = getWeekStart(new Date(record.date));
+ 　　const key = weekStart.getFullYear() + "-" +
+　　  String(weekStart.getMonth() + 1).padStart(2, "0") + "-" +
+　　  String(weekStart.getDate()).padStart(2, "0");
+
+    if (!groups[key]) {
+      groups[key] = {
+        weekStart: key,
+        days: [],
+        distance: 0,
+        minutes: 0
+      };
+    }
+
+    const date = new Date(record.date);
+    const dayKey = date.getFullYear() + "-" +
+      String(date.getMonth() + 1).padStart(2, "0") + "-" +
+      String(date.getDate()).padStart(2, "0");
+
+    groups[key].days.push(dayKey);
+    groups[key].distance += parseFloat(record.distance) || 0;
+
+    const time = record.elapsed.match(/(\d+):(\d+):(\d+)/);
+
+    if (time) {
+      groups[key].minutes +=
+        Number(time[1]) * 60 +
+        Number(time[2]) +
+        Number(time[3]) / 60;
+    }
+  });
+
+  Object.values(groups).forEach(function(week) {
+    week.days = [...new Set(week.days)];
+    week.walkDays = week.days.length;
+
+const existingIndex = weeklyHistory.findIndex(function(item) {
+  return item.weekStart === week.weekStart;
+});
+
+if (existingIndex >= 0) {
+  weeklyHistory[existingIndex] = week;
+} else {
+  weeklyHistory.push(week);
+}
+  });
+
+  localStorage.setItem("weeklyHistory", JSON.stringify(weeklyHistory));
+}
+  
   function calculateDistance(lat1, lng1, lat2, lng2) {
   const R = 6371;
   const rad = Math.PI / 180;
@@ -481,11 +556,51 @@ function showWeeklySummary() {
     </div>
   `;
 }
+function showOlderWeeklyHistory() {
+  const area = document.getElementById("olderWeeklyHistory");
+  area.innerHTML = "<h3>過去のお散歩まとめ</h3>";
 
+  if (weeklyHistory.length === 0) {
+    area.innerHTML += "<p>過去のまとめはまだありません。</p>";
+    return;
+  }
+
+  weeklyHistory.slice().sort(function(a, b) {
+    return b.weekStart.localeCompare(a.weekStart);
+  }).forEach(function(week) {
+    const item = document.createElement("div");
+    item.style.padding = "12px 0";
+    item.style.borderBottom = "1px solid #eee";
+
+    const start = new Date(week.weekStart + "T12:00:00");
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+
+    const period =
+      (start.getMonth() + 1) + "/" + start.getDate() +
+      " ～ " +
+      (end.getMonth() + 1) + "/" + end.getDate();
+
+    const hours = Math.floor(week.minutes / 60);
+    const minutes = Math.floor(week.minutes % 60);
+
+    item.innerHTML = `
+      <strong>${period}</strong><br>
+      お散歩した日：${week.walkDays}日<br>
+      歩いた距離：約${week.distance.toFixed(2)} km<br>
+      歩いた時間：約${hours}時間${minutes}分
+    `;
+
+    area.appendChild(item);
+  });
+}
+  
+saveWeeklySummary();
+showOlderWeeklyHistory();
 showRecentHistory();
 showWeeklySummary();
 showHistory();
-
+  
 function startGpsTracking() {
   watchId = navigator.geolocation.watchPosition(
     function(position) {
