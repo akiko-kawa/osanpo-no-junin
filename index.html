@@ -169,7 +169,18 @@
   </div>
 <script>
   const map = L.map("map").setView([35.0, 137.0], 13);
-
+const residents = [
+  { name: "住人A", lat: 35.01, lng: 137.01, count: 0 },
+  { name: "住人B", lat: 35.02, lng: 136.99, count: 0 },
+  { name: "住人C", lat: 34.99, lng: 137.02, count: 0 }
+];
+  let residentRecords = JSON.parse(localStorage.getItem("residentRecords")) || {};
+residents.forEach(function(resident) {
+  L.marker([resident.lat, resident.lng])
+    .addTo(map)
+    .bindPopup(resident.name);
+});
+  
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: '&copy; OpenStreetMap contributors'
   }).addTo(map);
@@ -623,12 +634,67 @@ showRecentHistory();
 showWeeklySummary();
 showHistory();
   
-function startGpsTracking() {
+function calculateDistanceBetweenPoints(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const rad = Math.PI / 180;
+
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) *
+    Math.cos(lat2 * rad) *
+    Math.sin(dLng / 2) ** 2;
+
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+  function checkResidentEncounter(lat, lng) {
+  residents.forEach(function(resident) {
+    const distance = calculateDistanceBetweenPoints(
+      lat,
+      lng,
+      resident.lat,
+      resident.lng
+    );
+
+if (distance <= 50) {
+  const today = new Date();
+  const todayKey =
+    today.getFullYear() + "-" +
+    (today.getMonth() + 1) + "-" +
+    today.getDate();
+
+  if (!residentRecords[resident.name]) {
+    residentRecords[resident.name] = {
+      count: 0,
+      lastDate: ""
+    };
+  }
+
+  if (residentRecords[resident.name].lastDate !== todayKey) {
+    residentRecords[resident.name].count += 1;
+    residentRecords[resident.name].lastDate = todayKey;
+
+    localStorage.setItem(
+      "residentRecords",
+      JSON.stringify(residentRecords)
+    );
+
+alert(resident.name + "に出会いました！");
+  }
+}
+  });
+}  
+
+  function startGpsTracking() {
   watchId = navigator.geolocation.watchPosition(
     function(position) {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
-
+checkResidentEncounter(lat, lng);
+      
       if (lastPosition) {
         const moved = calculateDistance(
           lastPosition.lat,
