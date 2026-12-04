@@ -63,6 +63,57 @@
       background: #d9d8cc;
       color: #55564e;
     }
+    /* お散歩カレンダー */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 15px 0;
+}
+
+.calendar-header button {
+  border: none;
+  background: #e8eee4;
+  color: #52634c;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  text-align: center;
+}
+
+.calendar-weekday {
+  font-size: 12px;
+  color: #888;
+  padding: 8px 0;
+}
+
+.calendar-day {
+  min-height: 42px;
+  padding: 8px 0;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.calendar-day.has-walk {
+  background: #e8eee4;
+  color: #52634c;
+  font-weight: bold;
+}
+
+.calendar-day.selected {
+  background: #718b65;
+  color: white;
+}
+
+.calendar-day.today {
+  border: 1px solid #718b65;
+}
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -99,9 +150,15 @@
     <div id="resultElapsed" style="font-size: 28px;">00:00:00</div>
   </div>
 </div>
+    
 <div id="historyArea" style="background: white; padding: 20px; border-radius: 16px; margin: 15px 0;">
   <h2 style="font-size: 18px;">お散歩の記録</h2>
-  <div id="historyList">まだ記録はありません。</div>
+
+  <div id="calendar"></div>
+
+  <div id="historyDetail" style="margin-top: 20px;"></div>
+
+  <div id="weeklySummary" style="margin-top: 20px;"></div>
 </div>
     
 <button id="startWalk">散歩に出かける</button>
@@ -189,29 +246,144 @@ let timerInterval = null;
   return R * c * 1000;
 }
   
-function showHistory() {
-  const historyList = document.getElementById("historyList");
+let calendarMonth = new Date();
 
-  if (walkHistory.length === 0) {
-    historyList.textContent = "まだ記録はありません。";
+function showHistory() {
+  const calendar = document.getElementById("calendar");
+  const detail = document.getElementById("historyDetail");
+
+  calendar.innerHTML = "";
+  detail.innerHTML = "";
+
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+
+  // 記録のある日付を集める
+  const walkDates = walkHistory.map(function(record) {
+    const date = new Date(record.date);
+
+    if (isNaN(date.getTime())) return "";
+
+    return date.getFullYear() + "-" +
+      String(date.getMonth() + 1).padStart(2, "0") + "-" +
+      String(date.getDate()).padStart(2, "0");
+  });
+
+  // カレンダーの年月と前後ボタン
+  const header = document.createElement("div");
+  header.className = "calendar-header";
+
+  const prevButton = document.createElement("button");
+  prevButton.textContent = "‹";
+  prevButton.onclick = function() {
+    calendarMonth.setMonth(calendarMonth.getMonth() - 1);
+    showHistory();
+  };
+
+  const monthTitle = document.createElement("strong");
+  monthTitle.textContent = year + "年 " + (month + 1) + "月";
+
+  const nextButton = document.createElement("button");
+  nextButton.textContent = "›";
+  nextButton.onclick = function() {
+    calendarMonth.setMonth(calendarMonth.getMonth() + 1);
+    showHistory();
+  };
+
+  header.appendChild(prevButton);
+  header.appendChild(monthTitle);
+  header.appendChild(nextButton);
+  calendar.appendChild(header);
+
+  // 曜日
+  const grid = document.createElement("div");
+  grid.className = "calendar-grid";
+
+  ["日", "月", "火", "水", "木", "金", "土"].forEach(function(day) {
+    const cell = document.createElement("div");
+    cell.className = "calendar-weekday";
+    cell.textContent = day;
+    grid.appendChild(cell);
+  });
+
+  // 月初と月末
+  const firstDay = new Date(year, month, 1).getDay();
+  const lastDate = new Date(year, month + 1, 0).getDate();
+
+  // 月初までの空白
+  for (let i = 0; i < firstDay; i++) {
+    grid.appendChild(document.createElement("div"));
+  }
+
+  // 日付
+  for (let day = 1; day <= lastDate; day++) {
+    const dateKey = year + "-" +
+      String(month + 1).padStart(2, "0") + "-" +
+      String(day).padStart(2, "0");
+
+    const cell = document.createElement("div");
+    cell.className = "calendar-day";
+    cell.textContent = day;
+
+    if (walkDates.includes(dateKey)) {
+      cell.classList.add("has-walk");
+      cell.textContent = day + " 🌿";
+    }
+
+    const today = new Date();
+    if (
+      today.getFullYear() === year &&
+      today.getMonth() === month &&
+      today.getDate() === day
+    ) {
+      cell.classList.add("today");
+    }
+
+    cell.onclick = function() {
+      showDayDetail(dateKey);
+    };
+
+    grid.appendChild(cell);
+  }
+
+  calendar.appendChild(grid);
+}
+
+// 選んだ日の記録を表示
+function showDayDetail(dateKey) {
+  const detail = document.getElementById("historyDetail");
+  detail.innerHTML = "";
+
+  const records = walkHistory.filter(function(record) {
+    const date = new Date(record.date);
+
+    if (isNaN(date.getTime())) return false;
+
+    const key = date.getFullYear() + "-" +
+      String(date.getMonth() + 1).padStart(2, "0") + "-" +
+      String(date.getDate()).padStart(2, "0");
+
+    return key === dateKey;
+  });
+
+  const heading = document.createElement("h3");
+  heading.textContent = dateKey.replace(/-/g, "/") + " のお散歩";
+  detail.appendChild(heading);
+
+  if (records.length === 0) {
+    detail.textContent = dateKey.replace(/-/g, "/") + " の記録はありません。";
     return;
   }
 
-  historyList.innerHTML = "";
-
-  walkHistory.slice().reverse().forEach(function(record) {
+  records.forEach(function(record) {
     const item = document.createElement("div");
-
-    item.style.padding = "15px 0";
+    item.style.padding = "12px 0";
     item.style.borderBottom = "1px solid #eee";
 
-    item.innerHTML = `
-      <div style="font-size:13px; color:#888;">${record.date}</div>
-      <div>距離：${record.distance}</div>
-      <div>時間：${record.elapsed}</div>
-    `;
+    item.textContent =
+      "距離：" + record.distance + " ／ 時間：" + record.elapsed;
 
-    historyList.appendChild(item);
+    detail.appendChild(item);
   });
 }
 
