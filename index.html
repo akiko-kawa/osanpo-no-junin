@@ -307,7 +307,24 @@ function saveWeeklySummary() {
     }
   });
 
-  localStorage.setItem("weeklyHistory", JSON.stringify(weeklyHistory));
+localStorage.setItem("weeklyHistory", JSON.stringify(weeklyHistory));
+
+// 週まとめに保存済みの古い詳細記録を整理
+walkHistory = walkHistory.filter(function(record) {
+  const date = new Date(record.date);
+
+  // 日付が読めない記録は残す
+  if (isNaN(date.getTime())) return true;
+
+  const weekStart = getWeekStart(date);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+
+  // 週まとめが完了した記録だけ整理する
+  return weekEnd > cutoff;
+});
+
+localStorage.setItem("walkHistory", JSON.stringify(walkHistory));
 }
   
   function calculateDistance(lat1, lng1, lat2, lng2) {
