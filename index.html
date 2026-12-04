@@ -247,18 +247,23 @@ function saveWeeklySummary() {
   cutoff.setDate(cutoff.getDate() - 7);
   cutoff.setHours(0, 0, 0, 0);
 
-  const oldRecords = walkHistory.filter(function(record) {
-    const date = new Date(record.date);
-    return !isNaN(date.getTime()) && date < cutoff;
-  });
-
   const groups = {};
 
-  oldRecords.forEach(function(record) {
-    const weekStart = getWeekStart(new Date(record.date));
- 　　const key = weekStart.getFullYear() + "-" +
-　　  String(weekStart.getMonth() + 1).padStart(2, "0") + "-" +
-　　  String(weekStart.getDate()).padStart(2, "0");
+  walkHistory.forEach(function(record) {
+    const date = new Date(record.date);
+    if (isNaN(date.getTime())) return;
+
+    const weekStart = getWeekStart(date);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+
+    // まだ終了していない週は集計しない
+    if (weekEnd > cutoff) return;
+
+    const key =
+      weekStart.getFullYear() + "-" +
+      String(weekStart.getMonth() + 1).padStart(2, "0") + "-" +
+      String(weekStart.getDate()).padStart(2, "0");
 
     if (!groups[key]) {
       groups[key] = {
@@ -269,8 +274,8 @@ function saveWeeklySummary() {
       };
     }
 
-    const date = new Date(record.date);
-    const dayKey = date.getFullYear() + "-" +
+    const dayKey =
+      date.getFullYear() + "-" +
       String(date.getMonth() + 1).padStart(2, "0") + "-" +
       String(date.getDate()).padStart(2, "0");
 
@@ -291,15 +296,15 @@ function saveWeeklySummary() {
     week.days = [...new Set(week.days)];
     week.walkDays = week.days.length;
 
-const existingIndex = weeklyHistory.findIndex(function(item) {
-  return item.weekStart === week.weekStart;
-});
+    const existingIndex = weeklyHistory.findIndex(function(item) {
+      return item.weekStart === week.weekStart;
+    });
 
-if (existingIndex >= 0) {
-  weeklyHistory[existingIndex] = week;
-} else {
-  weeklyHistory.push(week);
-}
+    if (existingIndex >= 0) {
+      weeklyHistory[existingIndex] = week;
+    } else {
+      weeklyHistory.push(week);
+    }
   });
 
   localStorage.setItem("weeklyHistory", JSON.stringify(weeklyHistory));
