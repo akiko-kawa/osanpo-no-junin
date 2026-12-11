@@ -10,15 +10,30 @@
       box-sizing: border-box;
     }
 
-    body {
-      margin: 0;
-      padding: 30px 20px;
-      background: #f3f1eb;
-      color: #45483f;
-      font-family: sans-serif;
-      text-align: center;
-    }
+  body {
+  margin: 0;
+  padding: 30px 20px 110px;
+  background: #f3f1eb;
+  color: #45483f;
+  font-family: sans-serif;
+  text-align: center;
+}
+    .fixed-action {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  padding: 10px 20px;
+  background: rgba(243, 241, 235, 0.96);
+}
 
+.fixed-action button {
+  max-width: 420px;
+  margin: 0 auto;
+  display: block;
+}
+    
     .container {
       max-width: 420px;
       margin: 0 auto;
@@ -114,6 +129,22 @@
 .calendar-day.today {
   border: 1px solid #718b65;
 }
+    .fixed-action {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(243, 241, 235, 0.96);
+}
+
+.fixed-action button {
+  max-width: 420px;
+  margin: 0 auto;
+  display: block;
+}
+    
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -164,8 +195,8 @@
 　<div id="olderWeeklyHistory" style="margin-top: 20px;"></div>
 </div>
     
-<button id="startWalk">散歩に出かける</button>
-    <button class="secondary">コースを設定する</button>
+<button class="secondary">コースを設定する</button>
+    
   </div>
 <script>
   const map = L.map("map").setView([35.0, 137.0], 13);
@@ -822,5 +853,8 @@ if (walking) {
   startGpsTracking();
 }
 </script>
+<div class="fixed-action">
+  <button id="startWalk">散歩に出かける</button>
+</div>
 </body>
 </html>
