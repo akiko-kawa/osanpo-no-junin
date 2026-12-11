@@ -198,6 +198,11 @@
 <button class="secondary">コースを設定する</button>
     
   </div>
+
+  <div class="fixed-action">
+  <button id="startWalk">散歩に出かける</button>
+</div>
+  
 <script>
   const map = L.map("map").setView([35.0, 137.0], 13);
 const residents = [
@@ -852,9 +857,7 @@ if (walking) {
   resumeWalkTimer();
   startGpsTracking();
 }
-<div class="fixed-action">
-  <button id="startWalk">散歩に出かける</button>
-</div>
+
 </script>
 </body>
 </html>
