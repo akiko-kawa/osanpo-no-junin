@@ -211,10 +211,17 @@ const residents = [
   { name: "住人C", lat: 34.99, lng: 137.02, count: 0 }
 ];
   let residentRecords = JSON.parse(localStorage.getItem("residentRecords")) || {};
+let encounterHistory = JSON.parse(localStorage.getItem("encounterHistory")) || [];
 residents.forEach(function(resident) {
+  const count = encounterHistory.filter(function(record) {
+    return record.residentName === resident.name;
+  }).length;
+
   L.marker([resident.lat, resident.lng])
     .addTo(map)
-    .bindPopup(resident.name);
+    .bindPopup(
+      resident.name + "<br>出会った回数：" + count + "回"
+    );
 });
   
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -475,7 +482,12 @@ function showHistory() {
       cell.classList.add("has-walk");
       cell.textContent = day + " 🌿";
     }
-
+　if (encounterHistory.some(function(record) {
+  return record.date === dateKey;
+})) {
+  cell.textContent += " 🌱";
+}
+    
     const today = new Date();
     if (
       today.getFullYear() === year &&
@@ -500,6 +512,11 @@ function showDayDetail(dateKey) {
   const detail = document.getElementById("historyDetail");
   detail.innerHTML = "";
 
+  const heading = document.createElement("h3");
+  heading.textContent = dateKey.replace(/-/g, "/") + " の記録";
+  detail.appendChild(heading);
+
+  // お散歩の記録
   const records = walkHistory.filter(function(record) {
     const date = new Date(record.date);
 
@@ -512,14 +529,47 @@ function showDayDetail(dateKey) {
     return key === dateKey;
   });
 
-  const heading = document.createElement("h3");
-  heading.textContent = dateKey.replace(/-/g, "/") + " のお散歩";
-  detail.appendChild(heading);
+  if (records.length > 0) {
+    const walkHeading = document.createElement("h4");
+    walkHeading.textContent = "🌿 お散歩";
+    detail.appendChild(walkHeading);
 
-  if (records.length === 0) {
-    detail.textContent = dateKey.replace(/-/g, "/") + " の記録はありません。";
-    return;
+    records.forEach(function(record) {
+      const item = document.createElement("div");
+      item.style.padding = "12px 0";
+      item.style.borderBottom = "1px solid #eee";
+
+      item.textContent =
+        "距離：" + record.distance + " ／ 時間：" + record.elapsed;
+
+      detail.appendChild(item);
+    });
   }
+
+  // 住人との遭遇記録
+  const encounters = encounterHistory.filter(function(record) {
+    return record.date === dateKey;
+  });
+
+  if (encounters.length > 0) {
+    const residentHeading = document.createElement("h4");
+    residentHeading.textContent = "🌱 今日出会った住人";
+    detail.appendChild(residentHeading);
+
+    encounters.forEach(function(record) {
+      const item = document.createElement("div");
+      item.style.padding = "8px 0";
+      item.textContent = record.residentName;
+      detail.appendChild(item);
+    });
+  }
+
+  if (records.length === 0 && encounters.length === 0) {
+    const item = document.createElement("p");
+    item.textContent = "この日の記録はありません。";
+    detail.appendChild(item);
+  }
+}
 
   records.forEach(function(record) {
     const item = document.createElement("div");
@@ -696,30 +746,32 @@ function calculateDistanceBetweenPoints(lat1, lng1, lat2, lng2) {
     );
 
 if (distance <= 50) {
-  const today = new Date();
-  const todayKey =
-    today.getFullYear() + "-" +
-    (today.getMonth() + 1) + "-" +
-    today.getDate();
+const today = new Date();
+const todayKey =
+  today.getFullYear() + "-" +
+  String(today.getMonth() + 1).padStart(2, "0") + "-" +
+  String(today.getDate()).padStart(2, "0");
+  
 
-  if (!residentRecords[resident.name]) {
-    residentRecords[resident.name] = {
-      count: 0,
-      lastDate: ""
-    };
-  }
+const alreadyMet = encounterHistory.some(function(record) {
+  return record.date === todayKey &&
+    record.residentName === resident.name;
+});
 
-  if (residentRecords[resident.name].lastDate !== todayKey) {
-    residentRecords[resident.name].count += 1;
-    residentRecords[resident.name].lastDate = todayKey;
+if (!alreadyMet) {
+  encounterHistory.push({
+    date: todayKey,
+    residentName: resident.name
+  });
 
-    localStorage.setItem(
-      "residentRecords",
-      JSON.stringify(residentRecords)
-    );
+  localStorage.setItem(
+    "encounterHistory",
+    JSON.stringify(encounterHistory)
+  );
 
-alert(resident.name + "に出会いました！");
-  }
+  alert(resident.name + "に出会いました！");
+}
+  
 }
   });
 }  
