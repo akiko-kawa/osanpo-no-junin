@@ -571,17 +571,6 @@ function showDayDetail(dateKey) {
   }
 }
 
-  records.forEach(function(record) {
-    const item = document.createElement("div");
-    item.style.padding = "12px 0";
-    item.style.borderBottom = "1px solid #eee";
-
-    item.textContent =
-      "距離：" + record.distance + " ／ 時間：" + record.elapsed;
-
-    detail.appendChild(item);
-  });
-}
 
 function showRecentHistory() {
   const area = document.getElementById("recentHistory");
