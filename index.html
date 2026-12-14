@@ -445,7 +445,7 @@ function showHistory() {
   const grid = document.createElement("div");
   grid.className = "calendar-grid";
 
-  ["日", "月", "火", "水", "木", "金", "土"].forEach(function(day) {
+["月", "火", "水", "木", "金", "土", "日"].forEach(function(day) {
     const cell = document.createElement("div");
     cell.className = "calendar-weekday";
     cell.textContent = day;
@@ -453,7 +453,7 @@ function showHistory() {
   });
 
   // 月初と月末
-  const firstDay = new Date(year, month, 1).getDay();
+  const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
   const lastDate = new Date(year, month + 1, 0).getDate();
 
   // 月初までの空白
