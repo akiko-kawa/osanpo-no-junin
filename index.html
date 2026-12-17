@@ -173,18 +173,34 @@
     <div id="elapsed" style="font-size: 24px;">00:00:00</div>
   </div>
 </div>
-<div id="walkResult" style="display: none; background: white; padding: 24px; border-radius: 16px; margin: 15px 0; text-align: center;">
-  <h2>お散歩おつかれさまでした！</h2>
-  <p>今日もいい散歩でしたね。</p>
-  <div style="margin: 20px 0;">
-    <div style="color: #888; font-size: 13px;">歩いた距離</div>
-    <div id="resultDistance" style="font-size: 28px;">0.00 km</div>
+<div id="walkResult" style="display: none; background: #fffdf6; padding: 28px 20px; border-radius: 22px; margin: 20px 0; text-align: center; border: 1px solid #e5e8d9;">
+
+  <div style="font-size: 30px; margin-bottom: 10px;">🌿</div>
+
+  <h2 style="color: #586b50; margin: 8px 0 12px;">
+    今日もお疲れさま
+  </h2>
+
+  <p style="color: #7b806f; font-size: 14px;">
+    今日も一歩、いい時間を過ごせましたね。
+  </p>
+
+  <div style="background: #f1f4e9; border-radius: 16px; padding: 18px; margin-top: 22px;">
+
+    <div style="color: #7b806f; font-size: 13px;">歩いた距離</div>
+    <div id="resultDistance" style="font-size: 28px; color: #586b50; margin: 5px 0 18px;">0.00 km</div>
+
+    <div style="color: #7b806f; font-size: 13px;">散歩した時間</div>
+    <div id="resultElapsed" style="font-size: 28px; color: #586b50; margin-top: 5px;">00:00:00</div>
+
   </div>
-  <div>
-    <div style="color: #888; font-size: 13px;">散歩した時間</div>
-    <div id="resultElapsed" style="font-size: 28px;">00:00:00</div>
-  </div>
+
+  <button id="closeWalkResult" class="secondary" style="margin-top: 22px;">
+    またね
+  </button>
+
 </div>
+    
     
 <div id="historyArea" style="background: white; padding: 20px; border-radius: 16px; margin: 15px 0;">
   <h2 style="font-size: 18px;">お散歩の記録</h2>
@@ -854,7 +870,7 @@ showHistory();
       document.getElementById("walkResult").style.display = "block";
       startButton.textContent = "散歩に出かける";
       startButton.classList.remove("walking");
-      alert("お散歩おつかれさまでした！");
+
       return;
     }
 
@@ -906,6 +922,9 @@ if (walking) {
   startGpsTracking();
 }
 
+document.getElementById("closeWalkResult").addEventListener("click", function() {
+  document.getElementById("walkResult").style.display = "none";
+});
 </script>
 </body>
 </html>
