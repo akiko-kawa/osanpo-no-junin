@@ -144,6 +144,10 @@
   margin: 0 auto;
   display: block;
 }
+.fixed-action button.walking {
+  background: #A8DCC8;
+  color: #315747;
+}
     
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -849,6 +853,7 @@ showHistory();
       
       document.getElementById("walkResult").style.display = "block";
       startButton.textContent = "散歩に出かける";
+      startButton.classList.remove("walking");
       alert("お散歩おつかれさまでした！");
       return;
     }
@@ -860,6 +865,7 @@ showHistory();
 
     walking = true;
     startButton.textContent = "散歩を終了する";
+    startButton.classList.add("walking");
     totalDistance = 0;
 lastPosition = null;
 routeCoordinates = [];
@@ -890,6 +896,7 @@ startGpsTracking();
 
 if (walking) {
   startButton.textContent = "散歩を終了する";
+  startButton.classList.add("walking");
   document.getElementById("walkResult").style.display = "none";
 
   // 再読み込み中の移動距離を誤算しないようにする
