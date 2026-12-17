@@ -200,6 +200,29 @@
   </button>
 
 </div>
+
+<div id="residentCard" style="display:none; position:fixed; top:15px; left:15px; right:15px; z-index:2100; background:#fffdf6; padding:24px 20px; border-radius:22px; text-align:center; border:1px solid #e5e8d9; box-shadow:0 5px 20px rgba(0,0,0,0.15);">
+
+  <div style="font-size:30px; margin-bottom:10px;">🌿</div>
+
+  <h2 id="residentCardName" style="color:#586b50; margin:8px 0 12px;">
+    住人
+  </h2>
+
+  <p id="residentCardMessage" style="color:#7b806f; font-size:14px;">
+    会いに来てくれてありがとう。
+  </p>
+
+  <div style="display:flex; gap:10px; margin-top:20px;">
+    <button id="residentHelloButton" style="flex:1; min-width:0; width:50%; margin:0;">
+      来たよ！
+    </button>
+    <button id="residentByeButton" class="secondary" style="flex:1; min-width:0; width:50%; margin:0;">
+      じゃあね
+    </button>
+  </div>
+
+</div>
     
     
 <div id="historyArea" style="background: white; padding: 20px; border-radius: 16px; margin: 15px 0;">
@@ -778,7 +801,7 @@ if (!alreadyMet) {
     JSON.stringify(encounterHistory)
   );
 
-  alert(resident.name + "に出会いました！");
+showResidentCard(resident);
 }
   
 }
@@ -924,6 +947,21 @@ if (walking) {
 
 document.getElementById("closeWalkResult").addEventListener("click", function() {
   document.getElementById("walkResult").style.display = "none";
+});
+function showResidentCard(resident) {
+  document.getElementById("residentCardName").textContent = resident.name;
+
+  document.getElementById("residentCardMessage").textContent =
+    "あっ、来てくれたんだね！";
+
+  document.getElementById("residentCard").style.display = "block";
+}
+  document.getElementById("residentByeButton").addEventListener("click", function() {
+  document.getElementById("residentCard").style.display = "none";
+});
+document.getElementById("residentHelloButton").addEventListener("click", function() {
+  document.getElementById("residentCardMessage").textContent =
+    "来てくれてうれしいな！またいつでも会いに来てね。";
 });
 </script>
 </body>
