@@ -258,8 +258,8 @@ h1 {
   
 <script>
   const map = L.map("map").setView([35.0, 137.0], 13);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-  attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 const residents = [
   { name: "よさみ🌵", lat: 34.9728633, lng: 137.0175233, count: 0 },
