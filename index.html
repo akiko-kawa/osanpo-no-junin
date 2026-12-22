@@ -273,10 +273,11 @@ residents.forEach(function(resident) {
     );
 });
   
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
-
+/*
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+*/
   let walking = false;
   let watchId = null;
   let currentMarker = null;
