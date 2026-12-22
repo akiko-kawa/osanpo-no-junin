@@ -151,9 +151,14 @@ h1 {
   color: #315747;
 }
 
-  .leaflet-tile {
-  filter: saturate(0.65) brightness(1.06) sepia(0.08);
-}  
+.leaflet-tile {
+  filter:
+    sepia(18%)
+    saturate(75%)
+    hue-rotate(8deg)
+    brightness(1.08)
+    contrast(0.92);
+}
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
