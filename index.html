@@ -995,27 +995,39 @@ document.getElementById("residentHelloButton").addEventListener("click", functio
   document.getElementById("residentCardMessage").textContent =
     "来てくれてうれしいな！またいつでも会いに来てね。";
 });
-  document.getElementById("residentBanners").innerHTML = `
+document.getElementById("residentBanners").innerHTML = `
   <h3 style="font-size:16px; margin-bottom:12px;">いつもの住人</h3>
 
-  <div style="display:flex; gap:10px; overflow-x:auto;">
+  <div style="display:flex; flex-direction:column; gap:14px;">
 
-    <div style="min-width:120px; padding:15px; background:#edf0e7; border-radius:14px;">
-      <div style="font-size:28px;">🌵</div>
-      <strong>よさみ</strong>
-      <div style="font-size:12px; color:#78836b;">会った回数 0回</div>
+    <div style="padding:18px 20px; background:#edf0e7; border-radius:14px; border:1px solid #dce3d5;">
+      <div style="display:flex; align-items:center; gap:15px;">
+        <span style="font-size:30px;">🌵</span>
+        <div>
+          <strong style="font-size:16px;">よさみ</strong>
+          <div style="font-size:12px; color:#78836b; margin-top:5px;">会った回数 0回</div>
+        </div>
+      </div>
     </div>
 
-    <div style="min-width:120px; padding:15px; background:#edf0e7; border-radius:14px;">
-      <div style="font-size:28px;">🌿</div>
-      <strong>セブンイレブン</strong>
-      <div style="font-size:12px; color:#78836b;">会った回数 0回</div>
+    <div style="padding:18px 20px; background:#edf0e7; border-radius:14px; border:1px solid #dce3d5;">
+      <div style="display:flex; align-items:center; gap:15px;">
+        <span style="font-size:30px;">🌿</span>
+        <div>
+          <strong style="font-size:16px;">セブンイレブン</strong>
+          <div style="font-size:12px; color:#78836b; margin-top:5px;">会った回数 0回</div>
+        </div>
+      </div>
     </div>
 
-    <div style="min-width:120px; padding:15px; background:#edf0e7; border-radius:14px;">
-      <div style="font-size:28px;">🐯</div>
-      <strong>むぎちゃん</strong>
-      <div style="font-size:12px; color:#78836b;">会った回数 0回</div>
+    <div style="padding:18px 20px; background:#edf0e7; border-radius:14px; border:1px solid #dce3d5;">
+      <div style="display:flex; align-items:center; gap:15px;">
+        <span style="font-size:30px;">🐯</span>
+        <div>
+          <strong style="font-size:16px;">むぎちゃん</strong>
+          <div style="font-size:12px; color:#78836b; margin-top:5px;">会った回数 0回</div>
+        </div>
+      </div>
     </div>
 
   </div>
