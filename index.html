@@ -246,6 +246,7 @@ h1 {
 
   <!-- 住人バナー -->
   <div id="residentBanners" style="margin-top: 20px;"></div>
+    <div id="residentPage" style="display:none; margin-top:20px;"></div>
 
   <div id="historyDetail" style="margin-top: 20px;"></div>
 
@@ -1032,6 +1033,30 @@ document.getElementById("residentBanners").innerHTML = `
 
   </div>
 `;
+function showResident(name) {
+  const page = document.getElementById("residentPage");
+
+  document.getElementById("residentBanners").style.display = "none";
+
+  page.style.display = "block";
+
+  page.innerHTML = `
+    <div style="background:#edf0e7; padding:20px; border-radius:16px; text-align:left;">
+      <button onclick="closeResident()" class="secondary">← 戻る</button>
+
+      <h2 style="margin-top:20px;">${name}</h2>
+
+      <p>今日も会いに来たよ。</p>
+
+      <p>これから、ここに思い出や会話を増やしていこう。</p>
+    </div>
+  `;
+}
+
+function closeResident() {
+  document.getElementById("residentPage").style.display = "none";
+  document.getElementById("residentBanners").style.display = "block";
+}
 </script>
 </body>
 </html>
